@@ -52,7 +52,47 @@ java -jar target/electronics-benchmark-1.0.0.jar
 
 ## Load the team dataset
 
-Load `database/benchmark.sql` and `database/application.sql` in a clean database, then import the team’s data script in place of `database/demo.sql`. Keep the teammate’s script at `database/data.sql` when it is ready. `benchmark.sql` is the original assignment DDL and `application.sql` adds the desktop app’s schema changes, views, indexes, triggers and starter membership plans.
+`database/data.sql` holds the real hardware dataset. Load it into a new database in place of `database/demo.sql`. Do not load both into the same database, because their IDs overlap.
+
+```sh
+createdb -h localhost -U postgres benchmark_real
+psql -h localhost -U postgres -d benchmark_real -v ON_ERROR_STOP=1 -f database/benchmark.sql -f database/application.sql -f database/data.sql
+```
+
+In pgAdmin, create the `benchmark_real` database, then open and execute the three scripts in the same order. In the app's connection form, use `jdbc:postgresql://localhost:5432/benchmark_real`.
+
+`benchmark.sql` is the original assignment DDL and `application.sql` adds the desktop app’s schema changes, views, indexes, triggers and starter membership plans.
+
+### What the dataset contains
+
+| Type | Products | Scores |
+| --- | ---: | ---: |
+| CPU | 1,391 | 1,391 |
+| GPU | 442 | 442 |
+| RAM | 128 | 128 |
+| SSD | 1,084 | 1,084 |
+| HDD | 956 | 956 |
+| **Total** | **4,001** | **4,001** |
+
+The data comes from five CSV files, one per hardware type, with a brand, model, part number, rank, benchmark value and sample count. Each type has its own test, because scores of different types are not comparable. Higher is better, which matches the ranks in the files.
+
+**Placeholders and estimates.** The schema requires these values, but the files do not give them:
+
+- **OS release:** the files name no OS or version, so every score uses `Unknown OS` / `Unspecified release`.
+- **Score unit:** the files give a plain number. It is stored with the unit `Source score`.
+- **Product status:** `active` or `discontinued` is estimated from the product's age.
+- **CPU socket, CPU and GPU architecture, GPU and storage interface:** worked out from model names and part numbers. Only samples were checked. Interfaces that could not be confirmed say `not known`.
+- **Manufacturer country and currency rates:** approximate background data.
+
+**Missing values are `NULL`.** Most specs are empty because the files do not give them. RAM capacity, speed, latency and module count, and drive capacity, are filled for every product and match the model names in the files. Only 125 products (IDs 101–525) have more specs, which were looked up online. The dataset has no retailers, offers, price history or photos, so those pages are empty.
+
+**Records not imported:**
+
+- 95 products, because a required value was unclear or the row was in the wrong file.
+- Repeated listings of the same model. Each model is stored once, and graphics cards are stored once per chip instead of once per card maker.
+- USB drives, because `peripheral_type` only allows `mouse`, `keyboard` and `headset`.
+
+### Rules for adding more data
 
 - Insert lookup and parent rows before their dependents. For example, insert brands and manufacturers before products, and insert tests and OS releases before scores.
 - Give every product one hardware subtype. Storage products also need an SSD or HDD subtype. Use the exact pairs in composite foreign keys, including an OS ID and version for scores and a retailer ID and product ID for offers.
