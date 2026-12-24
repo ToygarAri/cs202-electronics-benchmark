@@ -4,9 +4,15 @@ CS 202 database project. The desktop interface uses Java Swing and AWT. The appl
 
 ## Start with one click on Windows
 
-Use GitHub’s **Code → Download ZIP**, then choose **Extract All** in File Explorer. Open the extracted folder and double-click `Start Electronics Benchmark.cmd` next to `electronics-benchmark-1.0.0.jar`. Use a PC with Java 17 or newer and PostgreSQL installed. The launcher starts its own local PostgreSQL instance, imports the real dataset the first time, and opens the app. It saves changes in the `.benchmark-local` folder alongside the launcher. Close the app to stop that PostgreSQL instance.
+Install Java 17 or newer and PostgreSQL on the Windows PC.
 
-To open the demo dataset with the same launcher, pass `demo` in PowerShell as shown below. The demo uses a separate database.
+1. On GitHub, choose **Code → Download ZIP**.
+2. In File Explorer, choose **Extract All**. Open the extracted folder.
+3. Double-click **Start Electronics Benchmark.cmd**. The runnable JAR is already in the folder.
+
+On the first run, the launcher creates a local PostgreSQL database and loads the real dataset of **4,001 products and 4,001 benchmark scores**. It saves your changes in `.benchmark-local` and stops its PostgreSQL instance when you close the app.
+
+To open the separate demo database, run this from the extracted folder in PowerShell.
 
 ```powershell
 & '.\Start Electronics Benchmark.cmd' demo
@@ -14,37 +20,49 @@ To open the demo dataset with the same launcher, pass `demo` in PowerShell as sh
 
 Set `BENCHMARK_PG_BIN` to the PostgreSQL `bin` directory if the launcher cannot locate your installation.
 
-To try Administration with the local real dataset, sign in as `real-admin` with password `BenchmarkReal202!`. The launcher can add this starter account when you reopen an existing real database.
+## Local test accounts
 
-## Run with the demo database
+| Dataset | Username | Password | Access |
+| --- | --- | --- | --- |
+| Real (default) | `real-admin` | `BenchmarkReal202!` | Administrator and member |
+| Demo | `demo-admin` | `Benchmark202!` | Administrator and member |
+| Demo | `demo-mod` | `Benchmark202!` | Moderator and member |
+| Demo | `demo` | `Benchmark202!` | Member, with an example build, alert and comparison |
 
-You need Java 17 or newer and a running PostgreSQL server. The repository includes an executable JAR with the PostgreSQL JDBC driver.
+Click **Sign in / Register** in the lower-left corner. After signing in with either administrator account, open **Administration** in the left sidebar. If you update an existing extracted project, the latest launcher adds `real-admin` when it opens the local real-data database.
 
-1. Extract the ZIP and open a terminal in the extracted project folder.
-2. Create a fresh database and run the SQL scripts in order. These commands assume a local server on port 5432 and a database role named `postgres`. Use the credentials for your own installation.
+## Set up PostgreSQL manually
 
-    ```sh
-    createdb -h localhost -U postgres benchmark
-    psql -h localhost -U postgres -d benchmark -v ON_ERROR_STOP=1 -f database/benchmark.sql -f database/application.sql -f database/demo.sql
-    ```
+Run these commands from the extracted project folder with PostgreSQL running. They assume a local server on port 5432 and a PostgreSQL role named `postgres`.
 
-    In pgAdmin, create a fresh `benchmark` database, then open and execute each script in its Query Tool in the same order. In both setups, `demo.sql` is optional. It loads fictional hardware, scores and retailers into an otherwise empty database.
+### Real database
 
-3. Start the app.
+```sh
+createdb -h localhost -U postgres benchmark_real
+psql -h localhost -U postgres -d benchmark_real -v ON_ERROR_STOP=1 -f database/benchmark.sql -f database/application.sql -f database/data.sql -f database/real-admin.sql
+```
 
-    ```sh
-    java -jar electronics-benchmark-1.0.0.jar
-    ```
+To add the starter administrator to an existing real database, apply `database/real-admin.sql` once.
 
-    If the connection form opens, enter `jdbc:postgresql://localhost:5432/benchmark`, your PostgreSQL username and your PostgreSQL password. Use a different host, port, database or username when your server requires one. Environment variables `BENCHMARK_DB_URL`, `BENCHMARK_DB_USER` and `BENCHMARK_DB_PASSWORD` can supply those settings at launch.
+### Demo database
 
-4. Browse the catalog as a guest or sign in with one of the fictional demo accounts. The shared demo password is `Benchmark202!`.
+```sh
+createdb -h localhost -U postgres benchmark_demo
+psql -h localhost -U postgres -d benchmark_demo -v ON_ERROR_STOP=1 -f database/benchmark.sql -f database/application.sql -f database/demo.sql
+```
 
-| Username | Access |
-| --- | --- |
-| `demo` | Member, with an example build, alert and comparison |
-| `demo-mod` | Member and moderator, assigned to both demo forums |
-| `demo-admin` | Member and administrator |
+In pgAdmin, create the database you want to use, then execute its SQL files in the same order in the Query Tool. Keep the real and demo datasets in separate databases because several IDs overlap.
+
+### Launch the JAR
+
+Choose the database you created. This PowerShell example connects to the real database. Change `benchmark_real` to `benchmark_demo` for the demo.
+
+```powershell
+$env:BENCHMARK_DB_URL = 'jdbc:postgresql://localhost:5432/benchmark_real'
+java -jar electronics-benchmark-1.0.0.jar
+```
+
+If the connection form opens, enter your PostgreSQL username and password. `BENCHMARK_DB_USER` and `BENCHMARK_DB_PASSWORD` can also supply those settings at launch.
 
 ## Try the main workflows
 
@@ -66,18 +84,9 @@ java -jar target/electronics-benchmark-1.0.0.jar
 
 The Windows launcher uses the build in `target/` when it is present. When publishing changes to the Java app, rebuild and update the prebuilt JAR at the repository root so it stays in sync with the source.
 
-## Load the team dataset
+## Team dataset
 
-`database/data.sql` holds the real hardware dataset. Load it into a new database in place of `database/demo.sql`. Do not load both into the same database, because their IDs overlap.
-
-```sh
-createdb -h localhost -U postgres benchmark_real
-psql -h localhost -U postgres -d benchmark_real -v ON_ERROR_STOP=1 -f database/benchmark.sql -f database/application.sql -f database/data.sql -f database/real-admin.sql
-```
-
-In pgAdmin, create the `benchmark_real` database, then open and execute the four scripts in the same order. In the app's connection form, use `jdbc:postgresql://localhost:5432/benchmark_real`. For an existing real-data database, run `database/real-admin.sql` on its own to add the local starter account.
-
-`benchmark.sql` is the original assignment DDL and `application.sql` adds the desktop app’s schema changes, views, indexes, triggers and starter membership plans.
+`database/data.sql` holds the real hardware dataset. `database/benchmark.sql` is the original assignment DDL. `database/application.sql` adds the desktop app’s schema changes, views, indexes, triggers and starter membership plans.
 
 ### What the dataset contains
 
