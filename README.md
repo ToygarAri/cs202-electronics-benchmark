@@ -78,8 +78,8 @@ The data comes from five CSV files, one per hardware type, with a brand, model, 
 
 **Placeholders and estimates.** The schema requires these values, but the files do not give them:
 
-- **OS release:** every score uses the placeholder release `Windows` / `All versions`.
-- **Score unit:** the files give a plain number. It is stored as `percent`.
+- **OS release:** the files name no OS or version, so every score uses `Unknown OS` / `Unspecified release`.
+- **Score unit:** the files give a plain number. It is stored with the unit `Source score`.
 - **Product status:** `active` or `discontinued` is estimated from the product's age.
 - **CPU socket, CPU and GPU architecture, GPU and storage interface:** worked out from model names and part numbers. Only samples were checked. Interfaces that could not be confirmed say `not known`.
 - **Manufacturer country and currency rates:** approximate background data.
