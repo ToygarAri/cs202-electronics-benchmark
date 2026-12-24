@@ -2,6 +2,18 @@
 
 CS 202 database project. The desktop interface uses Java Swing and AWT. The application uses JDBC to read and update a PostgreSQL database based on the project’s earlier ER and relational designs.
 
+## Start with one click on Windows
+
+Extract the submission ZIP, then double-click `Start Electronics Benchmark.cmd` inside the extracted folder. Use a PC with Java 17 or newer and PostgreSQL installed. The launcher starts its own local PostgreSQL instance, imports the real dataset the first time, and opens the app. It saves changes in the `.benchmark-local` folder alongside the launcher. Close the app to stop that PostgreSQL instance.
+
+To open the demo dataset with the same launcher, pass `demo` in PowerShell as shown below. The demo uses a separate database.
+
+```powershell
+& '.\Start Electronics Benchmark.cmd' demo
+```
+
+Set `BENCHMARK_PG_BIN` to the PostgreSQL `bin` directory if the launcher cannot locate your installation. If you cloned the source repository, run `mvn package` before starting the launcher.
+
 ## Run with the demo database
 
 You need Java 17 or newer and a running PostgreSQL server. The submission ZIP includes an executable JAR with the PostgreSQL JDBC driver. If you cloned the repository, build the JAR first using the instructions below.
