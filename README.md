@@ -4,7 +4,7 @@ CS 202 database project. The desktop interface uses Java Swing and AWT. The appl
 
 ## Start with one click on Windows
 
-Extract the submission ZIP, then double-click `Start Electronics Benchmark.cmd` inside the extracted folder. Use a PC with Java 17 or newer and PostgreSQL installed. The launcher starts its own local PostgreSQL instance, imports the real dataset the first time, and opens the app. It saves changes in the `.benchmark-local` folder alongside the launcher. Close the app to stop that PostgreSQL instance.
+Use GitHub’s **Code → Download ZIP**, then choose **Extract All** in File Explorer. Open the extracted folder and double-click `Start Electronics Benchmark.cmd` next to `electronics-benchmark-1.0.0.jar`. Use a PC with Java 17 or newer and PostgreSQL installed. The launcher starts its own local PostgreSQL instance, imports the real dataset the first time, and opens the app. It saves changes in the `.benchmark-local` folder alongside the launcher. Close the app to stop that PostgreSQL instance.
 
 To open the demo dataset with the same launcher, pass `demo` in PowerShell as shown below. The demo uses a separate database.
 
@@ -12,11 +12,11 @@ To open the demo dataset with the same launcher, pass `demo` in PowerShell as sh
 & '.\Start Electronics Benchmark.cmd' demo
 ```
 
-Set `BENCHMARK_PG_BIN` to the PostgreSQL `bin` directory if the launcher cannot locate your installation. If you cloned the source repository, run `mvn package` before starting the launcher.
+Set `BENCHMARK_PG_BIN` to the PostgreSQL `bin` directory if the launcher cannot locate your installation.
 
 ## Run with the demo database
 
-You need Java 17 or newer and a running PostgreSQL server. The submission ZIP includes an executable JAR with the PostgreSQL JDBC driver. If you cloned the repository, build the JAR first using the instructions below.
+You need Java 17 or newer and a running PostgreSQL server. The repository includes an executable JAR with the PostgreSQL JDBC driver.
 
 1. Extract the ZIP and open a terminal in the extracted project folder.
 2. Create a fresh database and run the SQL scripts in order. These commands assume a local server on port 5432 and a database role named `postgres`. Use the credentials for your own installation.
@@ -61,6 +61,8 @@ From this directory, run the following with JDK 17+ and Maven installed. Maven d
 mvn clean package
 java -jar target/electronics-benchmark-1.0.0.jar
 ```
+
+The Windows launcher uses the build in `target/` when it is present. When publishing changes to the Java app, rebuild and update the prebuilt JAR at the repository root so it stays in sync with the source.
 
 ## Load the team dataset
 

@@ -3,8 +3,8 @@ setlocal
 pushd "%~dp0"
 if errorlevel 1 goto failed
 
-set "CS202_LAUNCH_JAR=electronics-benchmark-1.0.0.jar"
-if not exist "%CS202_LAUNCH_JAR%" set "CS202_LAUNCH_JAR=target\electronics-benchmark-1.0.0.jar"
+set "CS202_LAUNCH_JAR=target\electronics-benchmark-1.0.0.jar"
+if not exist "%CS202_LAUNCH_JAR%" set "CS202_LAUNCH_JAR=electronics-benchmark-1.0.0.jar"
 if not exist "%CS202_LAUNCH_JAR%" (
     echo Extract the submission ZIP first, or run mvn package in a source checkout.
     goto failed
