@@ -14,6 +14,8 @@ To open the demo dataset with the same launcher, pass `demo` in PowerShell as sh
 
 Set `BENCHMARK_PG_BIN` to the PostgreSQL `bin` directory if the launcher cannot locate your installation.
 
+To try Administration with the local real dataset, sign in as `real-admin` with password `BenchmarkReal202!`. The launcher can add this starter account when you reopen an existing real database.
+
 ## Run with the demo database
 
 You need Java 17 or newer and a running PostgreSQL server. The repository includes an executable JAR with the PostgreSQL JDBC driver.
@@ -70,10 +72,10 @@ The Windows launcher uses the build in `target/` when it is present. When publis
 
 ```sh
 createdb -h localhost -U postgres benchmark_real
-psql -h localhost -U postgres -d benchmark_real -v ON_ERROR_STOP=1 -f database/benchmark.sql -f database/application.sql -f database/data.sql
+psql -h localhost -U postgres -d benchmark_real -v ON_ERROR_STOP=1 -f database/benchmark.sql -f database/application.sql -f database/data.sql -f database/real-admin.sql
 ```
 
-In pgAdmin, create the `benchmark_real` database, then open and execute the three scripts in the same order. In the app's connection form, use `jdbc:postgresql://localhost:5432/benchmark_real`.
+In pgAdmin, create the `benchmark_real` database, then open and execute the four scripts in the same order. In the app's connection form, use `jdbc:postgresql://localhost:5432/benchmark_real`. For an existing real-data database, run `database/real-admin.sql` on its own to add the local starter account.
 
 `benchmark.sql` is the original assignment DDL and `application.sql` adds the desktop app’s schema changes, views, indexes, triggers and starter membership plans.
 

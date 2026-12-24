@@ -120,6 +120,10 @@ public final class LocalLauncher {
             System.out.println("Loading the " + (demo ? "demo" : "real hardware") + " dataset...");
             importScript(bin, port, database, password, demo ? "demo.sql" : "data.sql");
         }
+        if (!demo && !check(baseUrl + database, password,
+                "SELECT EXISTS (SELECT FROM public.app_user WHERE username='real-admin')")) {
+            importScript(bin, port, database, password, "real-admin.sql");
+        }
     }
 
     private static boolean check(String url, String password, String sql) throws Exception {
